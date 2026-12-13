@@ -10,7 +10,7 @@ when@prod:
                     bucket: '%env(AWS_BUCKET)%'
                     region: '%env(AWS_REGION)%'
                     endpoint: '%env(AWS_ENDPOINT_URL)%'
-                    use_path_style_endpoint: true
+                    use_path_style_endpoint: '%env(bool:AWS_USE_PATH_STYLE_ENDPOINT)%'
                     credentials:
                         key: '%env(AWS_ACCESS_KEY_ID)%'
                         secret: '%env(AWS_SECRET_ACCESS_KEY)%'

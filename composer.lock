@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "be8e727eadfd59d99b7c8d9c0559e417",
+    "content-hash": "b6a40e4197cad93aa5f6a47a0ff89cdd",
     "packages": [
         {
             "name": "async-aws/core",
@@ -7255,6 +7255,66 @@
                 "source": "https://github.com/squirrelphp/twig-php-syntax/tree/v1.13"
             },
             "time": "2025-05-03T06:37:30+00:00"
+        },
+        {
+            "name": "swag/demo-data",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/shopware/SwagPlatformDemoData.git",
+                "reference": "635c2287d1255f80adcc7f26bbc963319115ef95"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/shopware/SwagPlatformDemoData/zipball/635c2287d1255f80adcc7f26bbc963319115ef95",
+                "reference": "635c2287d1255f80adcc7f26bbc963319115ef95",
+                "shasum": ""
+            },
+            "require": {
+                "shopware/core": "~6.6.0 || ~6.7.0"
+            },
+            "type": "shopware-platform-plugin",
+            "extra": {
+                "label": {
+                    "de-DE": "Shopware 6 Demodaten",
+                    "en-GB": "Shopware 6 Demo data"
+                },
+                "copyright": "(c) by shopware AG",
+                "description": {
+                    "de-DE": "Demodaten Plugin für Shopware 6. Nicht in Produktiv-Umgebungen nutzen! Die Daten werden beim Aktivieren des Plugins importiert und überschreiben bestehende Daten.",
+                    "en-GB": "Demo data plugin for Shopware 6. Do not use in production environments! The data is imported on plugin activation and it will overwritten existing data."
+                },
+                "plugin-icon": "src/Resources/config/plugin.png",
+                "supportLink": {
+                    "de-DE": "https://docs.shopware.com/de",
+                    "en-GB": "https://docs.shopware.com/en"
+                },
+                "manufacturerLink": {
+                    "de-DE": "https://store.shopware.com/de/extension-partners/shopware-ag",
+                    "en-GB": "https://store.shopware.com/en/extension-partners/shopware-ag"
+                },
+                "shopware-plugin-class": "Swag\\PlatformDemoData\\SwagPlatformDemoData"
+            },
+            "autoload": {
+                "psr-4": {
+                    "Swag\\PlatformDemoData\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "shopware AG"
+                }
+            ],
+            "description": "Plugin including demo data",
+            "support": {
+                "issues": "https://github.com/shopware/SwagPlatformDemoData/issues",
+                "source": "https://github.com/shopware/SwagPlatformDemoData/tree/2.1.0"
+            },
+            "time": "2025-02-27T12:14:16+00:00"
         },
         {
             "name": "symfony/asset",

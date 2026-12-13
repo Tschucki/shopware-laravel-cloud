@@ -8,6 +8,7 @@ A plain Shopware 6.7 store, created from `shopware/production`, set up to run on
 - `laravel/laravel-cloud-symfony` is registered in `config/bundles.php`.
 - `config/packages/shopware.yaml` moves media, the compiled theme and sitemaps to the attached bucket in production. Bundle assets stay in `public/bundles` and ship with the image.
 - The admin worker is off in production. A background process consumes the queue instead.
+- `swag/demo-data` adds a few products, so the storefront is not empty. Remove it for a real store.
 
 ## Laravel Cloud settings
 
@@ -24,7 +25,7 @@ Custom environment variables:
 ```
 APP_URL=${DEFAULT_URI}
 SHOPWARE_SKIP_WEBINSTALLER=1
-SYMFONY_TRUSTED_PROXIES=REMOTE_ADDR
+SYMFONY_TRUSTED_PROXIES=127.0.0.1,REMOTE_ADDR
 INSTALL_ADMIN_PASSWORD=<your own password>
 ```
 

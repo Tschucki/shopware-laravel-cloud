@@ -10,6 +10,7 @@
     "shopware/deployment-helper": "^0.1.13",
     "shopware/elasticsearch": "*",
     "shopware/storefront": "*",
+    "swag/demo-data": "^2.1",
     "symfony/flex": "~2"
   },
   "repositories": [

@@ -3,8 +3,11 @@
   "type": "project",
   "require": {
     "composer-runtime-api": "^2.0",
+    "laravel/laravel-cloud-symfony": "^0.1.1",
+    "league/flysystem-async-aws-s3": "^3.31",
     "shopware/administration": "*",
     "shopware/core": "v6.7.17.0",
+    "shopware/deployment-helper": "^0.1.13",
     "shopware/elasticsearch": "*",
     "shopware/storefront": "*",
     "symfony/flex": "~2"

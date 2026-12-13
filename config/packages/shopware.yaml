@@ -1,0 +1,29 @@
+when@prod:
+    shopware:
+        filesystem:
+            # Media, thumbnails, the compiled theme and sitemaps are created at
+            # runtime, so they live in the bucket attached to the environment.
+            public: &bucket
+                type: amazon-s3
+                url: '%env(AWS_URL)%'
+                config:
+                    bucket: '%env(AWS_BUCKET)%'
+                    region: '%env(AWS_REGION)%'
+                    endpoint: '%env(AWS_ENDPOINT_URL)%'
+                    use_path_style_endpoint: true
+                    credentials:
+                        key: '%env(AWS_ACCESS_KEY_ID)%'
+                        secret: '%env(AWS_SECRET_ACCESS_KEY)%'
+            theme: *bucket
+            sitemap: *bucket
+            # Bundle assets are copied to public/bundles during the build and
+            # ship with the image.
+            asset:
+                type: local
+                url: ''
+                config:
+                    root: '%kernel.project_dir%/public'
+
+        # Messages are consumed by a worker, not by an open admin tab.
+        admin_worker:
+            enable_admin_worker: false

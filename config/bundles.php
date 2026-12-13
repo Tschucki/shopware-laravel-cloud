@@ -19,4 +19,5 @@ return [
     Shopware\Administration\Administration::class => ['all' => true],
     Shopware\Elasticsearch\Elasticsearch::class => ['all' => true],
     Shopware\Storefront\Storefront::class => ['all' => true],
+    Laravel\Cloud\Symfony\LaravelCloudBundle::class => ['all' => true],
 ];

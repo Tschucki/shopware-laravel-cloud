@@ -1,0 +1,10 @@
+when@prod:
+    monolog:
+        handlers:
+            # Shopware logs to a file that is gone after the next deploy. Retries
+            # and failures of queue messages should show up in the Cloud logs.
+            messenger:
+                type: stream
+                path: 'php://stderr'
+                level: warning
+                channels: [messenger]

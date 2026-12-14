@@ -10,7 +10,7 @@ A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://lara
 - The admin worker is off in production. A managed queue consumes the messages instead.
 - `swag/demo-data` adds a few products, so the storefront is not empty. Remove it for a real store.
 
-## Deploy it
+## Deploy it in the dashboard
 
 1. Copy this repository into one of your own.
 2. In Laravel Cloud, create an application from that repository. Do not deploy yet.
@@ -49,9 +49,24 @@ A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://lara
 
 The storefront is at the `laravel.cloud` address of the environment, the admin at `/admin`. The user is `admin`, the password is the one from step 5.
 
+## Deploy it with the CLI
+
+The same setup as a script. You need the [Laravel Cloud CLI](https://laravel.com/cloud/docs/cli) and your copy of this repository on GitHub, cloned to your machine.
+
+```
+cloud auth
+bin/cloud-setup my-store eu-central-1
+```
+
+Both arguments are optional. The name defaults to the folder name, the region to `eu-central-1`.
+
+The script creates the application, the database, the bucket, the environment settings and the background process, and then deploys. It asks for an admin password. If you leave it empty, it sets a random one and tells you how to change it.
+
+One step stays in the dashboard: the CLI (0.8.11) cannot create a managed queue for a Symfony app yet. The script stops before the deploy, prints the address of the environment and waits until you have added a queue called `default` there.
+
 ## Scale to zero
 
-The App cluster sleeps after five minutes without a request and wakes on the next one. The first request after a sleep takes about four seconds.
+The App cluster sleeps after five minutes without a request and wakes on the next one. The first request after a sleep takes four to five seconds.
 
 The scheduled task runner sleeps with it. Turn on "Wake up interval" in the App cluster settings if scheduled tasks should run without visitors. The managed queue has its own workers and is not affected.
 

@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+#
+# Creates everything this store needs on Laravel Cloud and deploys it:
+# application, MySQL database, public bucket, environment settings and the
+# scheduled task runner. The managed queue is the one thing you add in the
+# dashboard, because the CLI cannot create one for a Symfony app yet.
+#
+# Usage: bin/cloud-setup [name] [region]
+#
+# Needs the Laravel Cloud CLI (https://laravel.com/cloud/docs/cli), signed in
+# with `cloud auth`, and a GitHub repository as the origin remote.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+NAME="${1:-$(basename "$PWD")}"
+REGION="${2:-eu-central-1}"
+RESOURCE="$(printf '%s' "$NAME" | tr '[:upper:]' '[:lower:]' | tr '-' '_')"
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+command -v cloud >/dev/null || fail "The Laravel Cloud CLI is missing. See https://laravel.com/cloud/docs/cli"
+command -v node >/dev/null || fail "Node.js is missing. The Cloud CLI needs it as well."
+cloud application:list --json -n >/dev/null 2>&1 || fail "Not signed in. Run 'cloud auth' and start again."
+
+REPOSITORY="$(git remote get-url origin | sed -E 's#^(git@|https://)[^:/]+[:/]##; s#\.git$##')"
+
+# Runs a Cloud CLI command and prints the JSON it answers with.
+api() {
+    local output
+    if ! output="$(cloud "$@" --json -n)"; then
+        fail "'cloud $1' failed, see the message above."
+    fi
+    printf '%s' "$output"
+}
+
+# Reads one value out of JSON on stdin, e.g. `pick 'v.id'`.
+pick() {
+    node -e '
+        const v = JSON.parse(require("fs").readFileSync(0, "utf8"));
+        const value = new Function("v", "return " + process.argv[1])(v);
+        if (value === undefined || value === null || value === "") process.exit(1);
+        console.log(value);
+    ' "$1" || fail "Unexpected answer from the Cloud CLI, could not read $1."
+}
+
+if api application:list | pick "v.some((a) => a.name === '$NAME') ? 'yes' : 'no'" | grep -q yes; then
+    fail "An application called $NAME exists already. Pick another name."
+fi
+
+ADMIN_PASSWORD=""
+GENERATED_PASSWORD=no
+
+if [ -t 0 ]; then
+    read -r -s -p "Password for the Shopware admin user (empty for a random one): " ADMIN_PASSWORD
+    echo
+fi
+
+if [ -z "$ADMIN_PASSWORD" ]; then
+    ADMIN_PASSWORD="$(openssl rand -base64 18)"
+    GENERATED_PASSWORD=yes
+fi
+
+echo "Creating application $NAME from $REPOSITORY in $REGION"
+APPLICATION="$(api application:create --name="$NAME" --repository="$REPOSITORY" --region="$REGION" | pick 'v.id')"
+DETAILS="$(api application:get "$APPLICATION")"
+ENVIRONMENT="$(printf '%s' "$DETAILS" | pick 'v.defaultEnvironmentId || v.environmentIds[0]')"
+ENVIRONMENT_NAME="$(printf '%s' "$DETAILS" | pick 'v.environments[0].name')"
+DASHBOARD="https://cloud.laravel.com/$(printf '%s' "$DETAILS" | pick 'v.organization.slug + "/" + v.slug')/$ENVIRONMENT_NAME"
+
+echo "Creating database"
+CLUSTER="$(api database-cluster:create --name="$RESOURCE" --type=laravel_mysql --db-version=8.4 --preset=dev --region="$REGION" | pick 'v.id')"
+DATABASE="$(api database-cluster:get "$CLUSTER" | pick 'v.schemas[0].id')"
+
+# A new cluster takes a moment, and it cannot be attached before it is ready.
+STATUS=creating
+for _ in $(seq 1 60); do
+    STATUS="$(api database-cluster:get "$CLUSTER" | pick 'v.status')"
+    [ "$STATUS" = available ] && break
+    sleep 5
+done
+[ "$STATUS" = available ] || fail "The database is still $STATUS after five minutes. Check it in the dashboard."
+
+echo "Creating bucket"
+BUCKET="$(api bucket:create --name="$RESOURCE" --visibility=public --key-name="$RESOURCE" --key-permission=read_write | pick 'v.id')"
+BUCKET_KEY="$(api bucket-key:list "$BUCKET" | pick 'v[0].id')"
+
+echo "Configuring environment"
+api environment:update "$ENVIRONMENT" \
+    --php-version=8.4 \
+    --deploy-command="vendor/bin/shopware-deployment-helper run" \
+    --database-id="$DATABASE" \
+    --bucket-keys="$BUCKET_KEY:public:default" \
+    --force >/dev/null
+
+set_variable() {
+    api environment:variables "$ENVIRONMENT" --action=set --key="$1" --value="$2" --force >/dev/null
+}
+
+set_variable APP_URL '${DEFAULT_URI}'
+set_variable SHOPWARE_SKIP_WEBINSTALLER 1
+set_variable SYMFONY_TRUSTED_PROXIES '127.0.0.1,REMOTE_ADDR'
+printf '%s' "$ADMIN_PASSWORD" | cloud environment:variables "$ENVIRONMENT" --action=set --key=INSTALL_ADMIN_PASSWORD --force --json -n >/dev/null \
+    || fail "Could not set INSTALL_ADMIN_PASSWORD."
+
+echo "Adding the scheduled task runner"
+INSTANCE="$(api instance:list "$ENVIRONMENT" --type=app | pick 'v[0].id')"
+api instance:update "$INSTANCE" --size=flex-1gb --force >/dev/null
+api background-process:create "$INSTANCE" --type=custom \
+    --command="php bin/console scheduled-task:run --time-limit=300 --memory-limit=256M" >/dev/null
+
+has_queue() {
+    api instance:list "$ENVIRONMENT" --type=managed_queue | pick 'v.length > 0 ? "yes" : "no"' | grep -q yes
+}
+
+if [ -t 0 ]; then
+    echo
+    echo "One step is left for the dashboard. Open"
+    echo "    $DASHBOARD"
+    echo "and add a managed queue with the name default."
+
+    until has_queue; do
+        read -r -p "Press Enter when the queue is there, or type skip to go on without it: " ANSWER
+        [ "$ANSWER" = skip ] && break
+    done
+fi
+
+QUEUE=no
+
+if has_queue; then
+    QUEUE=yes
+    set_variable MESSENGER_TRANSPORT_LOW_PRIORITY_DSN '${MESSENGER_TRANSPORT_DSN}'
+fi
+
+echo "Deploying. The first deploy installs Shopware and takes about four minutes."
+cloud deploy "$APPLICATION" "$ENVIRONMENT_NAME" -n
+
+echo
+echo "Done: $(api environment:get "$ENVIRONMENT" | pick 'v.url')"
+echo "The admin is at /admin, the user is admin."
+
+if [ "$GENERATED_PASSWORD" = yes ]; then
+    echo "A random admin password was set. Choose your own in the Cloud console (Commands tab):"
+    echo "    php bin/console user:change-password admin"
+fi
+
+if [ "$QUEUE" = no ]; then
+    echo
+    echo "There is no managed queue yet, so nothing works through Shopware's messages."
+    echo "Add one called default at $DASHBOARD,"
+    echo "set MESSENGER_TRANSPORT_LOW_PRIORITY_DSN=\${MESSENGER_TRANSPORT_DSN} in the environment variables and deploy again."
+fi

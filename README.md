@@ -5,9 +5,10 @@ A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://lara
 ## What is different from the template
 
 - `shopware/deployment-helper` installs Shopware on the first deploy and updates it on every later one.
-- `laravel/laravel-cloud-symfony` is registered in `config/bundles.php`. It connects Symfony Messenger to Cloud's managed queues.
+- `laravel/laravel-cloud-symfony` is registered in `config/bundles.php`. It connects Symfony Messenger to Cloud's managed queues. Until [this fix](https://github.com/laravel/laravel-cloud-symfony/pull/4) is released, `composer.json` takes the package from the branch behind it. Without the fix a queue worker stops and restarts whenever a message is retried.
 - `config/packages/shopware.yaml` moves media, the compiled theme and sitemaps to the attached bucket in production. Bundle assets stay in `public/bundles` and ship with the image.
 - The admin worker is off in production. A managed queue consumes the messages instead.
+- `config/packages/monolog.yaml` sends retries and failures of queue messages to stderr, so they show up in the Cloud logs.
 - `swag/demo-data` adds a few products, so the storefront is not empty. Remove it for a real store.
 
 ## Deploy it in the dashboard
@@ -64,6 +65,8 @@ The script creates the application, the database, the bucket, the environment se
 
 One step stays in the dashboard: the CLI (0.8.11) cannot create a managed queue for a Symfony app yet. The script stops before the deploy, prints the address of the environment and waits until you have added a queue called `default` there.
 
+The script is new. I ran its steps one after another while writing it, but the password prompt and the wait for the queue have not had a full run yet. Read it before you use it.
+
 ## Scale to zero
 
 The App cluster sleeps after five minutes without a request and wakes on the next one. The first request after a sleep takes four to five seconds.
@@ -87,3 +90,7 @@ symfony server:start -d
 ```
 
 Local overrides go into `.env.local`.
+
+## License
+
+MIT, like the Shopware template this is based on. See [LICENSE](LICENSE).

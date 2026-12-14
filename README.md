@@ -1,6 +1,14 @@
 # Shopware 6 on Laravel Cloud
 
-A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://laravel.com/cloud). It is the `shopware/production` template with the few changes Cloud needs already made.
+A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://laravel.com/cloud). It is the `shopware/production` template with the few changes Cloud needs already made: Symfony Messenger runs on a managed queue, media goes to an S3 compatible bucket, and the store scales to zero when nobody visits it.
+
+![A Shopware 6 environment on the Laravel Cloud canvas with an App cluster, a MySQL database, a managed queue and a bucket](docs/environment.png)
+
+## What you need
+
+- A [Laravel Cloud](https://cloud.laravel.com) account
+- A GitHub account for your copy of this repository
+- PHP 8.4, Composer and Docker, but only if you also want to run the store on your own machine
 
 ## What is different from the template
 
@@ -49,6 +57,8 @@ A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://lara
 7. Deploy. The first deploy installs Shopware and takes about four minutes.
 
 The storefront is at the `laravel.cloud` address of the environment, the admin at `/admin`. The user is `admin`, the password is the one from step 5.
+
+![The Shopware 6 storefront with the demo products, served by Laravel Cloud](docs/storefront.png)
 
 ## Deploy it with the CLI
 

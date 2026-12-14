@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b6a40e4197cad93aa5f6a47a0ff89cdd",
+    "content-hash": "8ea14e83c80215269976615e6148431e",
     "packages": [
         {
             "name": "async-aws/core",
@@ -2971,16 +2971,16 @@
         },
         {
             "name": "laravel/laravel-cloud-symfony",
-            "version": "v0.1.1",
+            "version": "dev-fix-ack-after-retry",
             "source": {
                 "type": "git",
-                "url": "https://github.com/laravel/laravel-cloud-symfony.git",
-                "reference": "9e66960cae5143132a6532236a69d8771c07c83b"
+                "url": "https://github.com/Tschucki/laravel-cloud-symfony.git",
+                "reference": "eb191fca294abe58e8f351b1c043ca0e9e5694c5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/laravel-cloud-symfony/zipball/9e66960cae5143132a6532236a69d8771c07c83b",
-                "reference": "9e66960cae5143132a6532236a69d8771c07c83b",
+                "url": "https://api.github.com/repos/Tschucki/laravel-cloud-symfony/zipball/eb191fca294abe58e8f351b1c043ca0e9e5694c5",
+                "reference": "eb191fca294abe58e8f351b1c043ca0e9e5694c5",
                 "shasum": ""
             },
             "require": {
@@ -3004,16 +3004,19 @@
                     "Laravel\\Cloud\\Symfony\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Laravel\\Cloud\\Symfony\\Tests\\": "tests/"
+                }
+            },
             "license": [
                 "MIT"
             ],
             "description": "Bring Laravel Cloud features to Symfony — a feature-based bundle whose first capability is Managed Queues on top of Symfony Messenger.",
             "support": {
-                "issues": "https://github.com/laravel/laravel-cloud-symfony/issues",
-                "source": "https://github.com/laravel/laravel-cloud-symfony/tree/v0.1.1"
+                "source": "https://github.com/Tschucki/laravel-cloud-symfony/tree/fix-ack-after-retry"
             },
-            "time": "2026-10-15T20:16:25+00:00"
+            "time": "2026-12-14T13:32:09+00:00"
         },
         {
             "name": "lcobucci/jwt",
@@ -13626,9 +13629,18 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "laravel/laravel-cloud-symfony",
+            "version": "dev-fix-ack-after-retry",
+            "alias": "0.1.1",
+            "alias_normalized": "0.1.1.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "laravel/laravel-cloud-symfony": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

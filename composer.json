@@ -3,7 +3,7 @@
   "type": "project",
   "require": {
     "composer-runtime-api": "^2.0",
-    "laravel/laravel-cloud-symfony": "^0.1.1",
+    "laravel/laravel-cloud-symfony": "dev-fix-ack-after-retry as 0.1.1",
     "league/flysystem-async-aws-s3": "^3.31",
     "shopware/administration": "*",
     "shopware/core": "v6.7.17.0",
@@ -14,6 +14,11 @@
     "symfony/flex": "~2"
   },
   "repositories": [
+    {
+      "name": "laravel-cloud-symfony",
+      "type": "vcs",
+      "url": "https://github.com/Tschucki/laravel-cloud-symfony"
+    },
     {
       "type": "path",
       "url": "custom/plugins/*",

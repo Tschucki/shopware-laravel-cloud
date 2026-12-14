@@ -1,7 +1,7 @@
 # Shopware 6 on Laravel Cloud
 
 A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://laravel.com/cloud). It is the `shopware/production` template with the few changes Cloud needs already made: Symfony Messenger runs on a managed queue, media goes to an S3 compatible bucket, and the store scales to zero when nobody visits it.
-<img width="1280" height="640" alt="social-preview" src="https://github.com/user-attachments/assets/2d528387-edce-4efb-9d6e-ccbf8f840c07" />
+<img width="1280" height="640" alt="Shopware 6 on Laravel Cloud: App cluster, MySQL database, managed queue and bucket on the canvas" src="https://github.com/user-attachments/assets/2d528387-edce-4efb-9d6e-ccbf8f840c07" />
 
 ## What you need
 
@@ -12,7 +12,7 @@ A starter for running a plain Shopware 6.7 store on [Laravel Cloud](https://lara
 ## What is different from the template
 
 - `shopware/deployment-helper` installs Shopware on the first deploy and updates it on every later one.
-- `laravel/laravel-cloud-symfony` is registered in `config/bundles.php`. It connects Symfony Messenger to Cloud's managed queues. Until [this fix](https://github.com/laravel/laravel-cloud-symfony/pull/4) is released, `composer.json` takes the package from the branch behind it. Without the fix a queue worker stops and restarts whenever a message is retried.
+- `laravel/laravel-cloud-symfony` is registered in `config/bundles.php`. It connects Symfony Messenger to Cloud's managed queues. Until [this fix](https://github.com/laravel/laravel-cloud-symfony/pull/4) is released, `composer.json` takes the package from the branch behind it. Version 0.1.1 can stop a queue worker with an HTTP 410 after a message was retried. Cloud restarts the worker, but the queue shows a warning.
 - `config/packages/shopware.yaml` moves media, the compiled theme and sitemaps to the attached bucket in production. Bundle assets stay in `public/bundles` and ship with the image.
 - The admin worker is off in production. A managed queue consumes the messages instead.
 - `config/packages/monolog.yaml` sends retries and failures of queue messages to stderr, so they show up in the Cloud logs.
@@ -78,7 +78,7 @@ The script is new. I ran its steps one after another while writing it, but the p
 
 ## Scale to zero
 
-The App cluster sleeps after five minutes without a request and wakes on the next one. The first request after a sleep takes four to five seconds.
+The App cluster sleeps after five minutes without a request and wakes on the next one. The first request after a sleep takes about one second, the first one after a deploy about four.
 
 The scheduled task runner sleeps with it. Turn on "Wake up interval" in the App cluster settings if scheduled tasks should run without visitors. The managed queue has its own workers and is not affected.
 
@@ -89,6 +89,8 @@ An open console session under Commands keeps the environment awake.
 - Install plugins with Composer. A plugin installed through the admin is written to the local disk and is gone after the next deploy.
 - The private filesystem (invoices and other documents) is still on the local disk. Give it a private bucket before you take real orders.
 - To remove the demo data, uninstall the plugin in the admin first, then run `composer remove swag/demo-data`.
+- The Starter plan allows one managed queue per environment, so Shopware's `async` and `low_priority` transports share it.
+- A job on a Flex queue may run for 90 seconds at most. Long indexing or import messages need a Pro queue, which starts with the Growth plan.
 
 ## Local development
 
